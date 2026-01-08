@@ -20,5 +20,7 @@ const app = initializeApp(firebaseConfig);
 // ✅ Export Auth and Firestore to use in Login/Signup
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+export const secondaryAuth = getAuth(secondaryApp);
 
 export default app;

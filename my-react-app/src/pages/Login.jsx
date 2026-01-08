@@ -2,7 +2,11 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { auth } from "../firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
+
+import "../styles/auth.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -13,60 +17,81 @@ export default function Login() {
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      navigate("/dashboard");   // new
-// redirect after login
-    } catch (err) {
-      console.error(err);
-      setError("Invalid email or password.");
-    } finally {
-      setLoading(false);
-    }
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+    const user = auth.currentUser;
+    const snap = await getDoc(doc(db, "users", user.uid));
+
+   if (snap.exists() && snap.data()?.role === "faculty") {
+  navigate("/faculty");
+} else {
+  navigate("/dashboard");
+}
+  } catch (err) {
+    console.error(err);
+    setError("Invalid email or password.");
+  } finally {
+    setLoading(false);
   }
+}
+
 
   return (
     <div className="auth-page">
       <div className="auth-container">
-        {/* Left side / hero */}
+        
         <div className="auth-hero">
           <div>
             <div className="auth-logo">
-              <div className="auth-logo-badge">A</div>
-              <div className="auth-logo-text">Alumni Connect</div>
+              <div className="auth-logo-badge">V</div>
+              <div className="auth-logo-text">VPM POLYTECHNIC</div>
             </div>
-            <h1 className="auth-title">Welcome back, Alumni.</h1>
+            <h1 className="auth-title">How to sign in</h1>
             <p className="auth-subtitle">
-              Access your alumni dashboard, stay connected with your batchmates,
-              and never miss campus updates.
+              Follow these steps to log in to your alumni account.
             </p>
-            <div className="auth-tags">
-              <span className="auth-tag">Verified Alumni</span>
-              <span className="auth-tag">Job Referrals</span>
-              <span className="auth-tag">Events & Meets</span>
-            </div>
-            <div className="auth-stats">
-              <div className="auth-stat">
-                <div className="auth-stat-label">Registered</div>
-                <div className="auth-stat-value">2,340+ alumni</div>
-              </div>
-              <div className="auth-stat">
-                <div className="auth-stat-label">Ongoing</div>
-                <div className="auth-stat-value">5 campus events</div>
-              </div>
-            </div>
+
+            <ol
+              style={{
+                marginTop: 12,
+                paddingLeft: 20,
+                fontSize: 14,
+                color: "#e5e7eb",
+                lineHeight: 1.6,
+              }}
+            >
+              <li>Enter the same email you used during registration.</li>
+              <li>Type your password carefully (check Caps Lock).</li>
+              <li>Click on <strong>Login</strong> button.</li>
+              <li>
+                If you are logging in for the first time, you will be asked to
+                verify your college record.
+              </li>
+            </ol>
+
+            <p
+              style={{
+                marginTop: 16,
+                fontSize: 12,
+                color: "#cbd5f5",
+              }}
+            >
+              If you don&apos;t have an account yet, use the{" "}
+              <strong>Signup</strong> option first.
+            </p>
           </div>
 
           <p className="auth-footer-text">
-            Secure login powered by Firebase Authentication.
+           
           </p>
         </div>
 
-        {/* Right side / form */}
+        {/* Right: login card */}
         <div className="auth-form-wrapper">
           <div className="auth-card">
             <div className="auth-card-header">
@@ -120,7 +145,7 @@ export default function Login() {
                   <input type="checkbox" />
                   Remember me
                 </label>
-                <span className="auth-forgot">Forgot password?</span>
+                <span className="auth-forgot">Forgot password? Contact admin.</span>
               </div>
 
               <button

@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { auth, db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
+import { auth, db } from "../firebase";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+
 import VerificationForm from "../components/VerificationForm";
 import AlumniDetailsForm from "../components/AlumniDetailsForm";
+import AlumniDashboard from "../components/AlumniDashboard";
 
 export default function Dashboard() {
   const [userDoc, setUserDoc] = useState(null);
@@ -17,31 +19,52 @@ export default function Dashboard() {
         return;
       }
 
-      const ref = doc(db, "users", user.uid);
-      const snap = await getDoc(ref);
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
 
-      if (snap.exists()) {
-        setUserDoc({ id: snap.id, ...snap.data() });
+        
+        if (!snap.exists()) {
+          await setDoc(ref, {
+            full_name: user.displayName || "",
+            email: user.email || "",
+            role: "alumni",
+            isVerified: false,
+            alumniProfile: null,
+            createdAt: serverTimestamp(),
+          });
+
+          const newSnap = await getDoc(ref);
+          setUserDoc({ id: newSnap.id, ...newSnap.data() });
+        } else {
+          setUserDoc({ id: snap.id, ...snap.data() });
+        }
+      } catch (err) {
+        console.error("Dashboard error:", err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return () => unsub();
   }, [navigate]);
 
   if (loading) return <div style={{ padding: 24 }}>Loading...</div>;
-  if (!userDoc) return <div style={{ padding: 24 }}>User record not found.</div>;
+  if (!userDoc) return <div style={{ padding: 24 }}>Unable to load user.</div>;
 
-  // not verified → show college verification form
+  // FLOW
   if (!userDoc.isVerified) {
+    return <VerificationForm currentUser={userDoc} onVerified={setUserDoc} />;
+  }
+
+  if (!userDoc.alumniProfile) {
     return (
-      <VerificationForm
+      <AlumniDetailsForm
         currentUser={userDoc}
-        onVerified={(updated) => setUserDoc(updated)}
+        onCompleted={(updated) => setUserDoc(updated)}
       />
     );
   }
 
-  // verified → show alumni details form
-  return <AlumniDetailsForm currentUser={userDoc} />;
+  return <AlumniDashboard currentUser={userDoc} />;
 }
