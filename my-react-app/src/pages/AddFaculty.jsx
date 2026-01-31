@@ -1,8 +1,8 @@
-
 import React, { useState } from "react";
-import { db, secondaryAuth } from "../firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { secondaryAuth, db } from "../firebase";
+import "./faculty.css";
 
 export default function AddFaculty({ currentUser }) {
   const [email, setEmail] = useState("");
@@ -14,19 +14,17 @@ export default function AddFaculty({ currentUser }) {
     setMsg("");
 
     if (!currentUser?.isMaster) {
-      setMsg("Not authorised");
+      setMsg("❌ Only master faculty can add new faculty");
       return;
     }
 
     try {
-      
       const cred = await createUserWithEmailAndPassword(
         secondaryAuth,
         email,
         password
       );
 
-      
       await setDoc(doc(db, "users", cred.user.uid), {
         email,
         role: "faculty",
@@ -34,37 +32,44 @@ export default function AddFaculty({ currentUser }) {
         createdAt: serverTimestamp(),
       });
 
-      setMsg("Faculty account created successfully");
+      setMsg("✅ Faculty added successfully");
       setEmail("");
       setPassword("");
     } catch (err) {
       console.error(err);
-      setMsg(err.message);
+      setMsg("❌ " + err.message);
     }
   }
 
   return (
-    <div style={{ padding: 24 }}>
-      <h3>Add Faculty</h3>
-      <form onSubmit={handleAdd}>
-        <input
-          placeholder="Faculty email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <br /><br />
-        <input
-          type="password"
-          placeholder="Temporary password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <br /><br />
-        <button type="submit">Create Faculty</button>
-      </form>
-      {msg && <p>{msg}</p>}
-    </div>
+  <div className="faculty-card">
+  <h3>Add Faculty (Master only)</h3>
+  <p className="faculty-subtext">
+    Create login access for new faculty members
+  </p>
+
+  <form onSubmit={handleAdd} className="faculty-form">
+    <input
+      type="email"
+      placeholder="Faculty email"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Temporary password"
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      required
+    />
+
+    <button className="faculty-btn">Add Faculty</button>
+  </form>
+
+  {msg && <div className="faculty-msg">{msg}</div>}
+</div>
+
   );
 }

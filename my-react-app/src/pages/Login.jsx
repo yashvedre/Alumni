@@ -1,169 +1,162 @@
 // src/pages/Login.jsx
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { auth } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
-
-import "../styles/auth.css";
+import { auth, db, googleProvider } from "../firebase";
+import VPM from "../assets/vpm 1.webp";
+import {
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from "firebase/auth";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import "../styles/reel-login.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
   const navigate = useNavigate();
 
+  // 🔐 EMAIL LOGIN
   async function handleSubmit(e) {
-  e.preventDefault();
-  setError("");
-  setLoading(true);
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
 
-    const user = auth.currentUser;
-    const snap = await getDoc(doc(db, "users", user.uid));
+      const user = auth.currentUser;
+      const snap = await getDoc(doc(db, "users", user.uid));
 
-   if (snap.exists() && snap.data()?.role === "faculty") {
-  navigate("/faculty");
-} else {
-  navigate("/dashboard");
-}
-  } catch (err) {
-    console.error(err);
-    setError("Invalid email or password.");
-  } finally {
-    setLoading(false);
+      if (snap.exists() && snap.data().role === "faculty") {
+        navigate("/faculty");
+      } else {
+        navigate("/dashboard");
+      }
+    } catch {
+      setError("Invalid email or password");
+    } finally {
+      setLoading(false);
+    }
   }
-}
 
+  // 🔐 GOOGLE LOGIN
+  async function handleGoogleLogin() {
+    setError("");
+    setLoading(true);
+
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+
+      // 🔹 First-time Google login → create user record
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          full_name: user.displayName || "",
+          email: user.email,
+          role: "alumni",
+          isVerified: false,
+          createdAt: serverTimestamp(),
+        });
+        navigate("/dashboard");
+        return;
+      }
+
+      // 🔹 Existing user → role-based redirect
+      if (snap.data().role === "faculty") {
+        navigate("/faculty");
+      } else {
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Google sign-in failed");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <div className="auth-page">
-      <div className="auth-container">
-        
-        <div className="auth-hero">
-          <div>
-            <div className="auth-logo">
-              <div className="auth-logo-badge">V</div>
-              <div className="auth-logo-text">VPM POLYTECHNIC</div>
-            </div>
-            <h1 className="auth-title">How to sign in</h1>
-            <p className="auth-subtitle">
-              Follow these steps to log in to your alumni account.
-            </p>
+    <div>
+         <div className="branding-bar" style={{ display: "flex", alignItems: "center", padding: "12px 20px" }}>
+                   <img
+                     src={VPM}
+                     alt="VPM Logo"
+                     style={{ width: 68, height: 68, objectFit: "contain", marginRight: 12 }}
+                   />
+                   <div>
+                     <h1 style={{ margin: 0, fontSize: 20 }}>VPM Polytechnic</h1>
+                     <p style={{ margin: 0, fontSize: 12 }}>VPM Alumni Association</p>
+                   </div>
+                 </div>
+      
+            {/* ===== Navbar ===== */}
+            <nav className="nav-bar">
+              <ul>
+                <li><Link to="/">Home</Link></li>
+                <li><Link to="/about">About Us</Link></li>
+                <li><Link to="/dashboard">Alumni Directory</Link></li>
 
-            <ol
-              style={{
-                marginTop: 12,
-                paddingLeft: 20,
-                fontSize: 14,
-                color: "#e5e7eb",
-                lineHeight: 1.6,
-              }}
-            >
-              <li>Enter the same email you used during registration.</li>
-              <li>Type your password carefully (check Caps Lock).</li>
-              <li>Click on <strong>Login</strong> button.</li>
-              <li>
-                If you are logging in for the first time, you will be asked to
-                verify your college record.
-              </li>
-            </ol>
+              </ul>
+            </nav>
+   
+    
+    <div className="reel-login-bg">
+      <div className="reel-card">
+        <h2 className="reel-title">VPM POLYTECHNIC</h2>
+        <p className="reel-subtitle">Sign in to your account</p>
 
-            <p
-              style={{
-                marginTop: 16,
-                fontSize: 12,
-                color: "#cbd5f5",
-              }}
-            >
-              If you don&apos;t have an account yet, use the{" "}
-              <strong>Signup</strong> option first.
-            </p>
+        {error && <div className="reel-error">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="reel-input-group">
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <label>Email address</label>
           </div>
 
-          <p className="auth-footer-text">
-           
-          </p>
-        </div>
-
-        {/* Right: login card */}
-        <div className="auth-form-wrapper">
-          <div className="auth-card">
-            <div className="auth-card-header">
-              <h2 className="auth-heading">Sign in to your account</h2>
-              <p className="auth-caption">
-                Enter the email and password you used during signup.
-              </p>
-              <p className="auth-toggle-text">
-                New here?{" "}
-                <Link to="/signup">
-                  Create an account
-                </Link>
-              </p>
-            </div>
-
-            {error && <div className="auth-error">{error}</div>}
-
-            <form className="auth-form" onSubmit={handleSubmit}>
-              <div className="auth-field">
-                <label className="auth-label">Email address</label>
-                <div className="auth-input-wrapper">
-                  <span className="auth-input-icon">✉️</span>
-                  <input
-                    type="email"
-                    className="auth-input"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="auth-field">
-                <label className="auth-label">Password</label>
-                <div className="auth-input-wrapper">
-                  <span className="auth-input-icon">🔒</span>
-                  <input
-                    type="password"
-                    className="auth-input"
-                    placeholder="Your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="auth-extra-row">
-                <label className="auth-remember">
-                  <input type="checkbox" />
-                  Remember me
-                </label>
-                <span className="auth-forgot">Forgot password? Contact admin.</span>
-              </div>
-
-              <button
-                type="submit"
-                className="auth-submit-btn"
-                disabled={loading}
-              >
-                {loading ? "Signing you in..." : "Login"}
-              </button>
-            </form>
-
-            <p className="auth-bottom-hint">
-              This is a secure area. Please do not share your credentials with
-              anyone.
-            </p>
+          <div className="reel-input-group">
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <label>Password</label>
           </div>
-        </div>
+
+          <button className="reel-btn" disabled={loading}>
+            {loading ? "Signing in..." : "Login"}
+          </button>
+        </form>
+
+        {/* 🔹 GOOGLE BUTTON */}
+        <button
+          className="reel-google-btn"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+        >
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            alt="Google"
+          />
+          Continue with Google
+        </button>
+
+        <p className="reel-footer">
+          New here? <Link to="/signup">Create account</Link>
+        </p>
       </div>
     </div>
+   </div>
   );
 }
+
