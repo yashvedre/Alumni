@@ -148,6 +148,7 @@ body {
   border-radius: 6px;
   cursor: pointer;
   transition: transform 0.3s,;
+  text-decoration: none;
 }
 
 .btn:hover {
