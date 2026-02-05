@@ -14,8 +14,7 @@ export default function AlumniDetailsForm({ currentUser, onCompleted }) {
     jobTitle: existing.jobTitle || "",
     phone: existing.phone || "",
     address: existing.address || "",
-    photoUrl: existing.photoUrl || "",
-    linkedinUrl: existing.linkedinUrl || "",
+    
   });
 
   const [saving, setSaving] = useState(false);

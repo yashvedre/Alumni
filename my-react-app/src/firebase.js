@@ -15,10 +15,10 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// 🔹 MAIN AUTH (for logged in user)
+
 export const auth = getAuth(app);
 
-// 🔹 SECONDARY AUTH (for creating new faculty)
+
 export const secondaryAuth = getAuth(
   initializeApp(firebaseConfig, "Secondary")
 );

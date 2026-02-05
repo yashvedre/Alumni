@@ -7,25 +7,24 @@ export default function About() {
   return (
     <div>
 
-     <div className="branding-bar" style={{ display: "flex", alignItems: "center", padding: "12px 20px" }}>
-             <img
-               src={VPM}
-               alt="VPM Logo"
-               style={{ width: 68, height: 68, objectFit: "contain", marginRight: 12 }}
-             />
-             <div>
-               <h1 style={{ margin: 0, fontSize: 20 }}>VPM Polytechnic</h1>
-               <p style={{ margin: 0, fontSize: 12 }}>VPM Alumni Association</p>
-             </div>
-           </div>
+      <div className="branding-bar" style={{ display: "flex", alignItems: "center", padding: "12px 20px" }}>
+        <img
+          src={VPM}
+          alt="VPM Logo"
+          style={{ width: 68, height: 68, objectFit: "contain", marginRight: 12 }}
+        />
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20 }}>VPM Polytechnic</h1>
+          <p style={{ margin: 0, fontSize: 12 }}>VPM Alumni Association</p>
+        </div>
+      </div>
 
-      
       <nav className="nav-bar">
         <ul>
           <li><Link to="/">Home</Link></li>
           <li><Link to="/about">About Us</Link></li>
           <li><Link to="/dashboard">Alumni Directory</Link></li>
-          
+
         </ul>
       </nav>
 
